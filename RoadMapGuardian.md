@@ -13,6 +13,7 @@ Un ancien test, un hash, HTTP 200 ou un texte PASS ne prouve pas une condition f
 ## Registre minimal
 | Point | Verdict | Preuve / motif | Point suivant |
 |---|---|---|---|
-| MAE-001 | BLOCK | Nettoyage, inventaire et installation locale non encore confirmés | Non admis |
+| MAE-001 | PASS | Inventaire local/Web, 109 chemins consolidés, trois anciens scripts archivés/retirés, branches candidates activées propres, réserve 200 Go contrôlée à l'intégration, UPDATE-0001 adopté localement 3/3; preuves natives et décisions du [Bureau](https://github.com/eddarsglobal/maestro-gateway/issues/4). Sources candidates locales non publiées; publication et qualification de livraison restent distinctes. | MAE-002 admis |
+| MAE-002 | BLOCK | Démarrage intégré, identité runtime et refus modèle absent non encore observés. Action immédiate : utiliser les sources locales exactes et dépendances existantes, construire l'UI et démarrer le Gateway en boucle locale. | MAE-003 non admis |
 
 Actualiser une ligne avec les preuves pertinentes (commit ou artefact durable), sans générer de moteur, journal parallèle ni nouvelle bureaucratie.
