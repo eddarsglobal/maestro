@@ -1,0 +1,6 @@
+# ENVIRONMENT — MAESTRO
+Mac Intel, macOS : premier hôte de qualification. Vérifier les versions réellement installées, les chemins locaux, les ports, les ressources et les dépendances avant toute opération. Python/Node et LLM locaux existants à réutiliser si compatibles. Ne jamais interrompre Internet, tunnels et autres projets; pas de modification globale du réseau. Réserve minimale de 200 Go; mesurer besoins réels avant création. Les données privées restent locales.
+
+Les trois dépôts canoniques et les dossiers de récupération permanents sont protégés. Ne plus conserver l'unique copie de sources ou de preuves dans Downloads ou /tmp. Classer générés, caches, versions et preuves; suppression uniquement si usage, sauvegarde vérifiée, provenance, dépendances et autorisation sont établis. Git local/Web pour les changements publics approuvés; stockage privé durable pour les secrets et preuves non publiables. Aucun git clean/reset destructif, force-push, téléchargement de modèle, installation ou build redondant.
+
+Les trois branches Web de gouvernance ne signifient pas que les worktrees du Mac ont été modifiés. Vérifier leurs identités et préserver les changements locaux lors de l'adoption.
