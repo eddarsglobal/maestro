@@ -40,7 +40,7 @@ class PersistentWorkQueue:
         now=time.time(); placeholders=','.join('?' for _ in allowed_councils)
         params=[FabricWorkStatus.QUEUED.value,*sorted(allowed_councils)]
         with self.db.immediate() as con:
-            row=con.execute(f'SELECT * FROM fabric_work WHERE status=? AND council IN ({placeholders}) ORDER BY priority ASC, created_at ASC LIMIT 1',params).fetchone()
+            row=con.execute(f"SELECT * FROM fabric_work WHERE status=? AND council IN ({placeholders}) AND NOT EXISTS (SELECT 1 FROM cluster_effects WHERE effect_key = fabric_work.idempotency_key) ORDER BY priority ASC, created_at ASC LIMIT 1",params).fetchone()
             if not row: return None
             con.execute('UPDATE fabric_work SET status=?,leased_by=?,lease_expires=?,attempts=attempts+1,updated_at=? WHERE work_id=? AND status=?',
                 (FabricWorkStatus.LEASED.value,worker_id,now+lease_seconds,now,row['work_id'],FabricWorkStatus.QUEUED.value))
@@ -67,7 +67,7 @@ class PersistentWorkQueue:
     def reclaim_expired(self)->list[str]:
         now=time.time()
         with self.db.immediate() as con:
-            rows=con.execute('SELECT work_id FROM fabric_work WHERE status=? AND lease_expires IS NOT NULL AND lease_expires<=?',(FabricWorkStatus.LEASED.value,now)).fetchall()
+            rows=con.execute("SELECT work_id FROM fabric_work WHERE status=? AND lease_expires IS NOT NULL AND lease_expires<=? AND NOT EXISTS (SELECT 1 FROM cluster_effects WHERE effect_key = fabric_work.idempotency_key)",(FabricWorkStatus.LEASED.value,now)).fetchall()
             ids=[r['work_id'] for r in rows]
             if ids:
                 con.executemany('UPDATE fabric_work SET status=?,leased_by=NULL,lease_expires=NULL,updated_at=? WHERE work_id=?',[(FabricWorkStatus.QUEUED.value,now,w) for w in ids])

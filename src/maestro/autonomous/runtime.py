@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 from pathlib import Path
 
 from datetime import datetime, timezone
@@ -29,7 +30,7 @@ from maestro.research.web_fetch import (
 )
 
 from maestro import MaestroKernel
-from maestro.enums import CouncilId
+from maestro.enums import CouncilId, DagNodeState
 from maestro.models import Mission
 from maestro.orchestration.dag import DagNode
 from maestro.research.composition import (
@@ -47,6 +48,10 @@ from .workers import WorkerRegistry, WorkerSpec, WorkerState
 from .executor import CouncilExecutor, ExecutionRequest, ExecutionResult
 from .recovery import RecoveryManager
 from .shadow import LiveShadowEvaluator
+
+if TYPE_CHECKING:
+    from maestro.os.leases import LeaseManager
+    from maestro.os.council_lifecycle import CouncilLifecycleManager
 
 
 class ResearchFetchCancelled(RuntimeError):
@@ -68,6 +73,8 @@ class AutonomousRuntime:
             GovernedWebFetchBinding
             | None
         ) = None,
+        lease_manager: LeaseManager | None = None,
+        council_lifecycle: CouncilLifecycleManager | None = None,
     ):
         if (
             web_research_binding is not None
@@ -103,7 +110,9 @@ class AutonomousRuntime:
 
         self.events = EventStore(self.runtime_dir / "events.jsonl")
         self.missions = MissionStore(self.runtime_dir / "missions")
-        self.scheduler = RuntimeScheduler()
+        self.lease_manager = lease_manager
+        self.council_lifecycle = council_lifecycle
+        self.scheduler = RuntimeScheduler(lease_claim=self._claim_lease)
         self.workers = WorkerRegistry()
         self.executor = CouncilExecutor()
         self.shadow = LiveShadowEvaluator()
@@ -435,6 +444,17 @@ class AutonomousRuntime:
     def register_worker(self, worker: WorkerSpec) -> None:
         self.workers.register(worker)
 
+    def _claim_lease(self, work_id: str, worker_id: str) -> bool:
+        if self.lease_manager is None:
+            return True
+        try:
+            self.lease_manager.acquire(work_id, worker_id, lease_seconds=30)
+        except RuntimeError as exc:
+            if str(exc) == "Work item already has an active lease.":
+                return False
+            raise
+        return True
+
     def run_one(self, worker_id: str) -> ExecutionResult | None:
         worker = self.workers.get(worker_id)
         if worker.state is not WorkerState.IDLE:
@@ -445,22 +465,68 @@ class AutonomousRuntime:
             return None
 
         worker.state = WorkerState.BUSY
+        lifecycle_active = False
         try:
             council = CouncilId(item.council)
             mission = self.kernel.missions[item.task_id]
             node_id = item.payload["node_id"]
 
-            self.kernel.start_dag_node(mission, node_id)
-            context = self.kernel.compile_context(mission, node_id)
-
-            result = self.executor.execute(
-                ExecutionRequest(
+            try:
+                if self.council_lifecycle is not None:
+                    # Cleanup even if activate mutates state before raising.
+                    lifecycle_active = True
+                    self.council_lifecycle.activate(item.council)
+                self.kernel.start_dag_node(mission, node_id)
+                context = self.kernel.compile_context(mission, node_id)
+            except Exception as exc:
+                error = (
+                    f"Council {council.value} pre-execution exception: "
+                    f"{type(exc).__name__}"
+                )
+                node = self.kernel.dag(mission).nodes[node_id]
+                # DagEngine.fail only accepts RUNNING. A leased READY
+                # node represents a started attempt, not a completed action.
+                if node.state is DagNodeState.READY:
+                    self.kernel.start_dag_node(mission, node_id)
+                if node.state is not DagNodeState.RUNNING:
+                    raise
+                self.kernel.fail_dag_node(mission, node_id, error)
+                self.scheduler.fail(item.work_id)
+                self.persist(
+                    mission, "WORK_FAILED", council.value,
+                    {
+                        "work_id": item.work_id,
+                        "node_id": node_id,
+                        "error": error,
+                        "phase": "PRE_EXECUTION",
+                    },
+                )
+                return ExecutionResult(
                     task_id=mission.task_id,
                     council=council,
-                    action=item.action,
-                    context=context.to_dict(),
+                    success=False,
+                    error=error,
                 )
-            )
+
+            try:
+                result = self.executor.execute(
+                    ExecutionRequest(
+                        task_id=mission.task_id,
+                        council=council,
+                        action=item.action,
+                        context=context.to_dict(),
+                    )
+                )
+            except Exception as exc:
+                result = ExecutionResult(
+                    task_id=mission.task_id,
+                    council=council,
+                    success=False,
+                    error=(
+                        f"Council {council.value} execution exception: "
+                        f"{type(exc).__name__}"
+                    ),
+                )
 
             if result.success:
                 self.kernel.succeed_dag_node(mission, node_id, result.output)
@@ -473,4 +539,12 @@ class AutonomousRuntime:
 
             return result
         finally:
-            worker.state = WorkerState.IDLE
+            try:
+                if lifecycle_active and self.council_lifecycle is not None:
+                    self.council_lifecycle.release_worker(item.council)
+            finally:
+                try:
+                    if self.lease_manager is not None:
+                        self.lease_manager.release(item.work_id, worker_id)
+                finally:
+                    worker.state = WorkerState.IDLE

@@ -49,7 +49,16 @@ class OllamaSovereignResourceAdapter:
         # Provider/model defaults must not silently spend cognitive mass.
         advertised = set(self.model.capabilities)
 
-        if "thinking" in advertised:
+        # C18-H2 FIX1: Qwen3.5 can support /api/generate think=false even
+        # when provider discovery did not advertise the "thinking" label.
+        # Only DIRECT missions receive this verified local fallback.
+        # HEAVY_REASONING and explicit execution_profile.thinking retain
+        # the existing provider-neutral MAESTRO semantics.
+        _qwen35_direct_no_think = (
+            request.capability == IntelligenceCapability.DIRECT
+            and "qwen3.5" in self.model.name.lower()
+        )
+        if "thinking" in advertised or _qwen35_direct_no_think:
             model_name = self.model.name.lower()
 
             if model_name.startswith("gpt-oss"):

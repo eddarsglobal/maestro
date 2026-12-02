@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from heapq import heappush, heappop
 from itertools import count
-from typing import Any
+from typing import Any, Callable
 from uuid import uuid4
 
 
@@ -28,10 +28,11 @@ class WorkItem:
 
 
 class RuntimeScheduler:
-    def __init__(self):
+    def __init__(self, *, lease_claim: Callable[[str, str], bool] | None = None):
         self._counter = count()
         self._heap: list[tuple[int, int, str]] = []
         self._items: dict[str, WorkItem] = {}
+        self._lease_claim = lease_claim
 
     def enqueue(self, item: WorkItem) -> str:
         if item.work_id in self._items:
@@ -43,22 +44,31 @@ class RuntimeScheduler:
     def lease_next(self, worker_id: str, allowed_councils: set[str]) -> WorkItem | None:
         deferred = []
         chosen = None
-
-        while self._heap:
-            priority, seq, work_id = heappop(self._heap)
-            item = self._items[work_id]
-            if item.status is not WorkStatus.QUEUED:
-                continue
-            if item.council not in allowed_councils:
-                deferred.append((priority, seq, work_id))
-                continue
-            item.status = WorkStatus.LEASED
-            item.leased_by = worker_id
-            chosen = item
-            break
-
-        for row in deferred:
-            heappush(self._heap, row)
+        try:
+            while self._heap:
+                priority, seq, work_id = heappop(self._heap)
+                item = self._items[work_id]
+                if item.status is not WorkStatus.QUEUED:
+                    continue
+                if item.council not in allowed_councils:
+                    deferred.append((priority, seq, work_id))
+                    continue
+                if self._lease_claim is not None:
+                    try:
+                        granted = self._lease_claim(item.work_id, worker_id)
+                    except BaseException:
+                        deferred.append((priority, seq, work_id))
+                        raise
+                    if not granted:
+                        deferred.append((priority, seq, work_id))
+                        continue
+                item.status = WorkStatus.LEASED
+                item.leased_by = worker_id
+                chosen = item
+                break
+        finally:
+            for row in deferred:
+                heappush(self._heap, row)
         return chosen
 
     def complete(self, work_id: str) -> None:
