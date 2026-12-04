@@ -31,3 +31,6 @@ Le spécialiste UX utilise les dépôts EddarsGlobal identifiés dans ARCHITECTU
 
 ## Interdictions
 Pas de faux PASS, de certification par comptage de tests, de changement de RoadMap dissimulé, de téléchargement automatique de modèle, d'override par mission ou fallback silencieux, de cloud implicite, de modification MASTER, ni de publication de données privées. Les difficultés non bloquantes ne doivent pas immobiliser le développement. Si un vrai blocage subsiste, indiquer sa cause et le plus petit correctif utile. Le Bureau ne se substitue pas au développeur ni aux permissions réelles.
+
+## UPDATE-0002 — Délégation réelle
+Pour un spécialiste réellement invoqué séparément, transmettre objectif autorisé, contraintes, frontières d'accès, limites de ressources et conditions d'arrêt (SPEC-260); propager révocation et arrêt par les contrôles réels, vérifier ou déclarer l'état résultant. Un rôle analytique simulé par le modèle n'est pas un délégué exécutant. Aucun spécialiste ne peut étendre son autorité ou contourner une qualification indépendante requise.

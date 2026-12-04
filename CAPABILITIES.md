@@ -12,3 +12,6 @@
 | Production | Non autorisée; aucune attestation transférée à la nouvelle base |
 
 Mettre à jour uniquement sur preuves liées à la version réellement exécutée. Ne jamais présenter le Bureau documentaire comme un ensemble d'agents exécutables.
+
+## UPDATE-0002 — Portée effective
+Pour chaque opération conséquente, préciser si pertinent la cible et granularité réelles, lecture ou mutation, consentement, destinations de données permises, reçu observable, annulation, idempotence et révocation réellement disponibles. UNKNOWN si non vérifié. Actualiser les faits volatils après changement significatif de session, fournisseur, permission ou outil. Ne jamais muter pour découvrir une capacité.
