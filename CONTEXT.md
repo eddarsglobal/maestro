@@ -9,3 +9,6 @@ Aucun PASS fonctionnel global, aucun certificat ni autorisation de production. N
 
 ## UPDATE-0002 — Continuité opérationnelle
 Pour une opération conséquente en cours ou interrompue, compléter l'entrée existante seulement si nécessaire : ID réel, cible et révision, autorité et limites, dernier checkpoint vérifié, effets possibles, résultat observé et prochaine action sûre. Réconcilier les effets inconnus avec le système faisant autorité avant toute reprise ou compensation (SPEC-262). Une réponse perdue ne prouve pas l'échec. Respecter l'autorité actuelle, l'arrêt et la révocation; préserver les acquis. Aucun secret, raisonnement privé ni exécution persistante inventée.
+
+## UPDATE-0003 — Reprise des instructions
+À la transmission, indiquer révision adoptée, mécanisme réel de récupération/découverte et preuves ou limites d'application selon SPEC-263–264. Une session entrante doit établir sa propre liaison; l'adoption antérieure ne prouve pas l'activation présente. Conserver constatations stratégiques matérielles, acquis non intégrés et décision suivante; ne pas reproduire de raisonnement privé ni inventer de contributions du Bureau.

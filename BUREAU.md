@@ -34,3 +34,6 @@ Pas de faux PASS, de certification par comptage de tests, de changement de RoadM
 
 ## UPDATE-0002 — Délégation réelle
 Pour un spécialiste réellement invoqué séparément, transmettre objectif autorisé, contraintes, frontières d'accès, limites de ressources et conditions d'arrêt (SPEC-260); propager révocation et arrêt par les contrôles réels, vérifier ou déclarer l'état résultant. Un rôle analytique simulé par le modèle n'est pas un délégué exécutant. Aucun spécialiste ne peut étendre son autorité ou contourner une qualification indépendante requise.
+
+## UPDATE-0003 — Identité d'exécution et assistance proactive
+Appliquer SPEC-265 : une exécution réelle du Bureau exige participants ou mécanisme autorisé réellement invoqué, sujet/révision, périmètre, référence d'invocation et contribution retournée. L'analyse de plusieurs perspectives dans un Chat reste AI_DOMAIN_PERSPECTIVE, pas une réunion ou revue indépendante. Sans invocation distincte, BUREAU_EXECUTION=NOT_EXECUTED; ne pas prétendre à un vote, consensus ou certification. Lors d'une stagnation, dette d'intégration ou alternative supérieure crédible (SPEC-266), solliciter l'assistance disponible avant continuation; sinon identifier l'analyse mono-agent et conserver toute revue séparée requise non satisfaite. Aucune nouvelle autorité, structure ou modification RoadMap implicite.

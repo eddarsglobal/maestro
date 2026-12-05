@@ -17,3 +17,6 @@ Un ancien test, un hash, HTTP 200 ou un texte PASS ne prouve pas une condition f
 | MAE-002 | BLOCK | Démarrage intégré, identité runtime et refus modèle absent non encore observés. Action immédiate : utiliser les sources locales exactes et dépendances existantes, construire l'UI et démarrer le Gateway en boucle locale. | MAE-003 non admis |
 
 Actualiser une ligne avec les preuves pertinentes (commit ou artefact durable), sans générer de moteur, journal parallèle ni nouvelle bureaucratie.
+
+## UPDATE-0003 — Contrôle de portée de l'activation
+Appliquer SPEC-263–266 dans les contrôles existants : révision adoptée, récupération réelle, application observable et portée qualifiée. Distinguer adoption, activation, application, revue indépendante et enforcement. Preuve nécessaire manquante : NOT_VERIFIED ou BLOCK pour la prétention/transition concernée, sans bloquer le travail indépendant sûr. Une auto-évaluation n'est pas une certification indépendante. Vérifier la participation/invocation et les contributions avant toute prétention d'exécution Bureau; vérifier la prise en compte des constatations stratégiques avant décision et l'autorité de tout amendement RoadMap. Aucun nouveau moteur ni étape universelle.
